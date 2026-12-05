@@ -35,11 +35,12 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
+1.The handler wraps the Gemini client with retry logic and returns structured responses (reply, steps, usage).
+2.The search finds handbook rules by embedding similarity,If Gemini invents FIN-099, it never shows as a result because the search didn't find it.
 3.
-4.
-5.
-6.
-7.
-8.
+4.retries three times with exponential backoff (1s, 2s, 4s).If all fail, the handler returns a polite apology.
+5.Only the message text and conversation history go to Gemini.
+6.cosine similarity on embedding vectors
+7.Module 1 baseline: ~100 input tokens, ~50 output, ~0.5s. Module 2 with RAG: add ~500 tokens for handbook context 
+8.Module 1: gemini_client.py (retry logic), handler.py (message processing), UI routes in main.py. Module 2: split_into_rules(), search(), found_rule_ids().
+
