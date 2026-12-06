@@ -29,4 +29,91 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
       limit known for the grade): anything not clearly fine goes to a person, never to approval.
     Each check is {"rule_id": ..., "name": ..., "checked": "<what was compared>", "passed": True/False}.
     """
-    raise NotImplementedError("Module 4: fill in decide_claim()")
+
+    # ------------------------------------------------------------------ #
+    # Step 1 & 2: normalise incoming vendor; parse incoming expense date  #
+    # ------------------------------------------------------------------ #
+    def _normalise(vendor: str) -> str:
+        """Lowercase, strip edges, collapse internal whitespace to one space."""
+        return " ".join((vendor or "").split()).lower()
+
+    expense_date = date.fromisoformat(claim["expense_date"])  # Step 2
+
+    # ------------------------------------------------------------------ #
+    # Step 3: build the duplicate lookup set — one pass, O(1) per lookup #
+    # ------------------------------------------------------------------ #
+    seen_pairs: set[tuple[str, date]] = {
+        (_normalise(c["vendor"]), date.fromisoformat(c["expense_date"]))
+        for c in earlier_claims
+    }
+
+    # ------------------------------------------------------------------ #
+    # Step 4: FIN-001 — meal limit for the employee's grade              #
+    # ------------------------------------------------------------------ #
+    grade = claim.get("grade", "")
+    amount = float(claim["amount"])
+    limit = rules["meal_limit"].get(grade)
+
+    if limit is None:
+        fin001_passed = False
+        fin001_checked = f"no limit on the rule card for grade '{grade}'"
+    else:
+        fin001_passed = amount <= limit
+        fin001_checked = f"\u20b9{amount:g} against limit \u20b9{limit:g} for grade {grade}"
+
+    fin001 = {
+        "rule_id": "FIN-001",
+        "name": "Meal limit for grade",
+        "checked": fin001_checked,
+        "passed": fin001_passed,
+    }
+
+    # ------------------------------------------------------------------ #
+    # Step 5: FIN-003 — 30-day deadline                                  #
+    # ------------------------------------------------------------------ #
+    max_age = rules["max_age_days"]
+    age = (today - expense_date).days
+    fin003_passed = age <= max_age
+    fin003 = {
+        "rule_id": "FIN-003",
+        "name": "Expense within deadline",
+        "checked": f"expense date {expense_date}, {age} day(s) ago (limit {max_age})",
+        "passed": fin003_passed,
+    }
+
+    # ------------------------------------------------------------------ #
+    # Step 6: FIN-008 — duplicate detection                              #
+    # ------------------------------------------------------------------ #
+    normalised_vendor = _normalise(claim["vendor"])
+    is_duplicate = (normalised_vendor, expense_date) in seen_pairs
+    fin008_passed = not is_duplicate
+    n = len(earlier_claims)
+    fin008 = {
+        "rule_id": "FIN-008",
+        "name": "No duplicate claim",
+        "checked": (
+            f"vendor '{claim['vendor']}' on {expense_date} "
+            f"{'found' if is_duplicate else 'not found'} in {n} earlier claim(s)"
+        ),
+        "passed": fin008_passed,
+    }
+
+    # ------------------------------------------------------------------ #
+    # Step 7: assemble checks list                                        #
+    # ------------------------------------------------------------------ #
+    checks = [fin001, fin003, fin008]
+
+    # ------------------------------------------------------------------ #
+    # Step 8: apply priority and return                                   #
+    # Priority: FIN-008 refused > FIN-003 refused > FIN-001 manager      #
+    # ------------------------------------------------------------------ #
+    if not fin008_passed:
+        decision, decided_by = "refused", "FIN-008"
+    elif not fin003_passed:
+        decision, decided_by = "refused", "FIN-003"
+    elif not fin001_passed:
+        decision, decided_by = "manager_review", ""
+    else:
+        decision, decided_by = "approved", "AUTO-001"
+
+    return {"decision": decision, "decided_by": decided_by, "checks": checks}
