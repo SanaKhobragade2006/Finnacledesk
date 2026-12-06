@@ -35,6 +35,8 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
+For module 1,2--
+
 1.The handler wraps the Gemini client with retry logic and returns structured responses (reply, steps, usage).
 2.The search finds handbook rules by embedding similarity,If Gemini invents FIN-099, it never shows as a result because the search didn't find it.
 3.
@@ -44,3 +46,13 @@ For each question, write two or three sentences in your own words, with one real
 7.Module 1 baseline: ~100 input tokens, ~50 output, ~0.5s. Module 2 with RAG: add ~500 tokens for handbook context 
 8.Module 1: gemini_client.py (retry logic), handler.py (message processing), UI routes in main.py. Module 2: split_into_rules(), search(), found_rule_ids().
 
+
+
+For module 3a--
+1.The desk has a chat page, a handler that runs the AI, and tools that fetch data. The tools learn who you are from the system, so you only see your own expense claims and cannot see the claims of any other person.
+
+3.The agent doesnot allow you see another employee's claims. The tool has no input for employee IDand it reads who you are from the system itself, so the AI can't ask for someone elses data even if you try to trick it.It reponds only to give your own claims and data.
+
+5.The model sees only fake data.Real API keys stay in .env and never go to the model.
+
+8.I built the get_my_expense_claims tool in module 3a where MCP Client communicates with the MCP Server and MCP Server executes the requested operation.I added one tool function that filters claims by who is asking. AI model has no way to request another employee's data.
