@@ -56,3 +56,18 @@ For module 3a--
 5.The model sees only fake data.Real API keys stay in .env and never go to the model.
 
 8.I built the get_my_expense_claims tool in module 3a where MCP Client communicates with the MCP Server and MCP Server executes the requested operation.I added one tool function that filters claims by who is asking. AI model has no way to request another employee's data.
+
+For module 3b--
+1.The chat page takes your message, handle() checks the guard, then the agent loops Gemini picks a tool, the desk runs it, Gemini reads the result and answers.
+
+3.It can't see another employee's claims a Python regex blocks that before Gemini even sees the message.
+
+6.Every message and tool result is appended to it in order, and the whole list is sent to Gemini each time so it remembers the conversation.
+
+8. the guard and the agent loop, Everything else the server, the MCP connection, the helper functions was given to me already working.
+
+
+For module 4--
+3.The agent can't call tools without an employee ID, can't make more than 4 calls per conversation, and can't decide if a claim is approved
+7.Every reply shows tokens and seconds in its usage field; LangSmith calculates the actual cost.
+8. three finance rules (FIN-001 meal limit by grade, FIN-003 30-day deadline, FIN-008 duplicate detection) with vendor normalization using set lookup and date comparison as datetime.date objects, not strings.
