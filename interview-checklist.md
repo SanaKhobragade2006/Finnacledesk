@@ -71,3 +71,8 @@ For module 4--
 3.The agent can't call tools without an employee ID, can't make more than 4 calls per conversation, and can't decide if a claim is approved
 7.Every reply shows tokens and seconds in its usage field; LangSmith calculates the actual cost.
 8. three finance rules (FIN-001 meal limit by grade, FIN-003 30-day deadline, FIN-008 duplicate detection) with vendor normalization using set lookup and date comparison as datetime.date objects, not strings.
+
+For module 5--
+3.The agent can't forge approval links or change a manager's decision after it's recorded. This is enforced by HMAC-SHA256 signatures.
+6.HMAC-SHA256 for cryptographic signatures so links can't be forged or tampered with, and a single atomic SQL UPDATE with a WHERE clause to ensure exactly one decision is recorded even under concurrent clicks, enforcing "first click wins" without race conditions.
+8.It should follow the docstring so that the understanding should be clear and straight.
